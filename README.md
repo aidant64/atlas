@@ -9,7 +9,7 @@ The project is currently configured to use a live serverless endpoint.
 ### 1. Setup Environment
 
 ```bash
-cd /Users/nislam/Documents/Berkeley/atlas
+cd ~/atlas
 source venv/bin/activate
 # Dependencies should already be installed
 # Check .env has ATLAS_ENDPOINT_URL set to naveedulislam-15225--atlas-welfare-v1-inference.modal.run
