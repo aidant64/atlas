@@ -6,47 +6,79 @@ Production-ready Python API for the ATLAS-NIST-Measure model - a specialized AI 
 
 The project is currently configured to use a live serverless endpoint.
 
-### 1. Setup Environment
+## 💻 Client Setup (Run Locally)
+
+Use these steps to set up the project on your local machine or a new server to **consume** the API.
+
+### 1. Initialize Environment
 
 ```bash
-cd ~/atlas
+# Clone the repository (if you haven't already)
+git clone https://github.com/aidant64/atlas.git
+cd atlas
+
+# Create a virtual environment (keeps dependencies isolated)
+python3 -m venv venv
+
+# Activate the environment
 source venv/bin/activate
-# Dependencies should already be installed
-# Check .env has ATLAS_ENDPOINT_URL set to naveedulislam-15225--atlas-welfare-v1-inference.modal.run
+
+# Install required libraries
+pip install -r requirements.txt
 ```
 
-### 2. Verify Connection
+### 2. Configure Credentials
+
+```bash
+# Copy the template
+cp .env.example .env
+
+# Open .env and add your keys:
+# ATLAS_ENDPOINT_URL=... (URL of the deployed Modal/HF endpoint)
+# HF_TOKEN=...           (Your HuggingFace Token)
+```
+
+### 3. Verify Connection
 
 ```bash
 python atlas_welfare_risk_api.py --test-connection
 ```
 
-### 3. Run Welfare Scenarios
-
-```bash
-python atlas_examples.py
-```
-
 ---
 
-## 🛠 Deployment Information (Modal)
+## ☁️ Model Deployment (Serverless Backend)
 
-This project uses **Modal** to provide a serverless GPU endpoint that scales to zero when not in use.
+This project uses **Modal** to provide a serverless GPU endpoint. You only need to do this if you want to host your own instance of the model.
 
 ### Current Stack
 
 - **Model**: `nislam-mics/ATLAS-NIST-Measure-Merged` (Standalone 16GB)
-- **Engine**: vLLM 0.7.2 (Optimized for Llama 3.1)
-- **Hardware**: Nvidia A10G (24GB VRAM)
-- **Optimization**: Context window capped at 8,192 tokens for maximum stability.
+- **Infrastructure**: Modal Serverless (Nvidia A10G)
 
-### Deploying Your Own Changes
+### Deploying a New Instance
 
-If you modify `deploy_modal.py`, redeploy using:
+If you want to deploy a fresh backend server:
 
-```bash
-modal deploy deploy_modal.py
-```
+1. **Install Modal**: `pip install modal`
+2. **Authenticate**:
+
+   ```bash
+   # Browser-based login
+   modal token new
+
+   # OR manual token entry (if you have the token string)
+   # modal token set --token-id <id> --token-secret <secret>
+   ```
+
+3. **Deploy**:
+
+   ```bash
+   modal deploy deploy_modal.py
+   ```
+
+   *Note: This will use the token configured above. You do not need to add your Modal token to `.env` unless you are setting up CI/CD.*
+
+4. **Update Client**: Copy the URL returned by the deployment command into your `.env` file as `ATLAS_ENDPOINT_URL`.
 
 ---
 
@@ -86,4 +118,5 @@ print(result["assessment"])
 - **Key Insight**: 100% precision on `auto_approve` signals, enabling reliable low-risk automation.
 
 ---
+
 *Last Updated: February 15, 2026*
